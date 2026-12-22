@@ -31,8 +31,8 @@
 <div class="card"><h3>Redaction that rebuilds the file</h3><p>Native export writes a fresh graph from an allowlist instead of patching the original: no incremental updates, hidden data, metadata or orphan objects. A report lists what was removed.</p></div>
 <div class="card"><h3>Typed refusals</h3><p>Every operation completes or rejects with a <code>FoliarkError</code> code. No silent skip, rasterization or shrink-to-fit.</p></div>
 <div class="card"><h3>Text editing</h3><p>Paragraph edits keep inline bold and italic, alignment and fonts, or refuse with a reason.</p></div>
-<div class="card"><h3>Small and fast to start</h3><p>About 2.3 MB of wasm gzipped. Static files only: no server code, no special headers, no SharedArrayBuffer.</p></div>
-<div class="card"><h3>Checked by outsiders</h3><p>Independent Python oracles (PyMuPDF, poppler) re-read every export, and each oracle must first catch its own deliberately leaky controls.</p></div>
+<div class="card"><h3>Small and fast to start</h3><p>About 2.3 MB of wasm gzipped in 0.3.3 (6.0 MB raw). Static files only: no server code, no special headers, no SharedArrayBuffer.</p></div>
+<div class="card"><h3>Checked by outsiders</h3><p>In the repository's tests, independent Python oracles (PyMuPDF, poppler) re-read the exports of the test corpus, and each oracle must first catch its own deliberately leaky controls. That covers those test files, not your documents at runtime.</p></div>
 </div>
 
 <h2>Use cases</h2>
@@ -44,7 +44,7 @@
 </ul>
 
 <h2 id="bench">Benchmarks, with their conditions</h2>
-<p>Medians, Chromium 151 on an Apple M4 (24 GB), served from localhost, the same input files for both engines. WebKit 26.5 shows the same pattern. Other jobs were running on the machine, so treat differences under about 10% as noise. Synthetic fixtures only. Phones are not measured.</p>
+<p>These figures were measured on an earlier build, not on 0.3.3 (whose wasm is about 2.3 MB gzipped against the 2.2 MB shown here). Medians, Chromium 151 on an Apple M4 (24 GB), served from localhost, the same input files for both engines. WebKit 26.5 shows the same pattern. Other jobs were running on the machine, so treat differences under about 10% as noise. Synthetic fixtures only. Phones are not measured.</p>
 <div class="tw"><table>
 <thead><tr><th></th><th>HDDN on PyMuPDF + Pyodide</th><th>Foliark SDK</th></tr></thead>
 <tbody>
