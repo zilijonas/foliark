@@ -3,8 +3,9 @@
 ## Supported versions
 | Version | Status | Security fixes |
 |---|---|---|
-| 0.1.x | public release candidate `@zilijonas/foliark` 0.1.0 (published by NEW-91) | yes |
-| anything else | none exists | no |
+| 0.3.x | latest `@zilijonas/foliark` 0.3.3 on npm (tag `v0.3.3`) | yes |
+| 0.3.0 | deprecated on npm (push-over-scan refusal fixed in 0.3.1) | no |
+| 0.1.x, 0.2.x | superseded | no |
 
 After the first public release this table lists the supported release lines and their end dates. Pre-1.0, only the latest 0.x line is supported.
 
@@ -18,11 +19,9 @@ Foliark's promise is that content which is redacted or sanitized is gone from th
 Unsupported input listed in `docs/support-matrix.md` as refused or not proven is documented behaviour, not a vulnerability, unless the export claims success.
 
 ## Reporting
-The owner selected GitHub private vulnerability reporting for
-https://github.com/zilijonas/foliark on 2026-10-22 (NEW-73).
-Use https://github.com/zilijonas/foliark/security/advisories/new after it is enabled.
-The publication task NEW-91 must enable and verify that channel before public
-release; this document does not establish that it is enabled already. If the
+Use GitHub private vulnerability reporting for https://github.com/zilijonas/foliark
+(enabled; verified through the GitHub API on 2026-12-22, NEW-141):
+https://github.com/zilijonas/foliark/security/advisories/new. If the
 private form is unavailable, contact the maintainer on GitHub to arrange a private
 channel without posting exploit details or documents publicly.
 Privately provide a minimized PDF, SDK version, call sequence and what was recovered.
