@@ -10,7 +10,7 @@
 > **Status:** [`@zilijonas/foliark`](https://www.npmjs.com/package/@zilijonas/foliark) 0.3.3 is the latest on npm (tag `v0.3.3`; 0.3.0 is deprecated); 0.1.2 to 0.1.4 read, edit and redact PDFs written by iOS (Quartz) and Word that showed no text, `<?>` in the editor, refused edits or a refused redaction on pages with combining marks; 0.1.4 also stops edits from erasing untouched glyphs in Word PDFs and keeps a paragraph's heading and body styles inside the margin; 0.1.4 keeps inline bold, italic, size and colour of unchanged words and reports a paragraph's style segments; 0.1.5 gives text retyped over a selection one look; 0.1.6 lets a one-line paragraph use the room beside it and keeps the editor face to what the page drew; 0.2.0 adds the opt-in `links: 'keep'` export policy; 0.3.0 widens an edit's limits from page evidence, adds the opt-in `reflow: 'pushDown'` for edits that need more lines, the opt-in `metadata: 'keep'` export policy and more default font-match families; 0.3.1 refuses push-down over a scanned or image background with `reflowBackground` and strips invisible characters from kept metadata; 0.3.2 makes a file Foliark saved editable and redactable again and removes the space glyphs of removed words; 0.3.3 keeps the edge of right-aligned and centered text when it is edited and stops an edit a hair too wide from wrapping a word to a new line). Licensed AGPL-3.0-only plus separate commercial licensing (see [License](#license)). Exact bytes and checks: [docs/release/candidate.md](docs/release/candidate.md). Real phones and tablets are not yet tested (see the support matrix).
 
 Foliark is a TypeScript SDK (`@zilijonas/foliark`) over a Rust engine compiled to WebAssembly. It runs in a worker, fetches only its own
-`.wasm` and worker script, and refuses what it cannot do safely with a typed `FoliarkError` instead of degrading quietly.
+static assets (`.wasm`, worker script and, when a document needs them, the bundled CMaps), and refuses what it cannot do safely with a typed `FoliarkError` instead of degrading quietly.
 
 ## Why I built it
 
@@ -46,13 +46,14 @@ How to read them:
 | Supported | Refused with a typed code (not a silent fallback) | Not established |
 |---|---|---|
 | Open, including RC4 and AES encrypted input (output is never encrypted) | Repaired or truncated files (`REPAIRED_PDF`, unless `allowRepaired`) | Real iPhone, iPad, Android and Safari |
-| Text extraction, search, hit test, selection | Limits exceeded: 64 MiB, 1000 pages, 50 Mpx (`LIMIT_EXCEEDED`) | Legacy CJK CMaps (`CMAP_MISSING`, no pack ships) |
+| Text extraction, search, hit test, selection | Limits exceeded: 64 MiB, 1000 pages, 50 Mpx (`LIMIT_EXCEEDED`) | Paragraph editing of CJK text |
 | Page render to RGBA, with warnings | Text or images inside tiling-pattern cells (`REDACT_PATTERN_UNSUPPORTED`) | JPX, JBIG2 and CCITT payload redaction |
 | Paragraph edit (horizontal, unrotated, left-to-right text) | Soft-mask groups under a redaction, XFA, unevaluable optional content | Real-world document sets beyond the 80 test files |
 | Redaction of text, images, vectors and forms | Forms without an appearance (`FORM_APPEARANCE_MISSING`) | Retained CFF and Type1 glyph inventories (disclosed in the report) |
 | Native export: sanitized rewrite, with a report of what was removed | Signed input when the policy says `refuse` (`SIGNED_INPUT`) | |
 | Image-only export with redactions burned in (needs consent) | Image-only export when a page cannot render completely (`RENDER_INCOMPLETE`) | |
-| Cancellation (`AbortSignal`), worker hang recovery | | |
+| Cancellation (`AbortSignal`), worker hang recovery | Redaction or edit of text in mixed-length CJK encodings such as RKSJ, EUC and UTF-16 (`FONT_UNSUPPORTED`) | CJK glyphs of fonts the file does not embed (drawn missing) |
+| Extract and render with 63 bundled predefined CMaps (legacy CJK), when you serve them; redaction of two-byte `Uni*-UCS2` text | A missing or corrupt CMap file (`ASSET_LOAD_FAILED` at open) | |
 
 The full matrix, each row with its evidence, is [docs/support-matrix.md](docs/support-matrix.md).
 
@@ -66,6 +67,8 @@ npm install @zilijonas/foliark@0.3.3 --save-exact
 scripts/build-wasm.sh && pnpm build:sdk && tests/package-consumers/pack.sh dist-pkg
 npm install ./dist-pkg/zilijonas-foliark-0.3.3.tgz
 ```
+
+**Hosting the CMaps:** the package ships 63 predefined CMaps in `cmaps/`, fetched only when a document needs them: a same-origin `GET` by file name with no body, so no document bytes are sent. A missing or corrupt file fails `open` with `ASSET_LOAD_FAILED`; a CMap name outside the predefined set gives a `CMAP_MISSING` render warning. With the plain static layout the worker finds them at `../cmaps/` from its own URL. A bundler does not copy them: copy the folder yourself and set `cmapsUrl` to it. For prepared offline use, precache them with your other assets. See [docs/deployment.md](docs/deployment.md) and the [support matrix](docs/support-matrix.md).
 
 Start the engine in its own worker (both URLs are explicit, nothing is fetched until you call it):
 

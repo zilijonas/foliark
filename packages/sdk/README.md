@@ -8,7 +8,7 @@
 npm install @zilijonas/foliark@0.3.3 --save-exact
 ```
 
-ESM only, no runtime dependencies, typed. Runs in a worker, fetches only its own `.wasm` and worker script, and refuses what it cannot do safely with a typed `FoliarkError` instead of degrading quietly.
+ESM only, no runtime dependencies, typed. Runs in a worker, fetches only its own static assets (`.wasm`, worker script and, when a document needs them, the bundled CMaps), and refuses what it cannot do safely with a typed `FoliarkError` instead of degrading quietly.
 
 ## Why I built it
 
@@ -120,7 +120,7 @@ Every call that can take time accepts `signal?: AbortSignal` (abort rejects `CAN
 
 ## Hosting, CSP, offline
 
-Serve `wasm/foliark_wasm_bg.wasm` as `application/wasm`, version the file names, and use `Content-Security-Policy: script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'`. For offline use your service worker caches the wasm, the worker script, the `cmaps/` files and your own assets. The SDK caches nothing and stores no document. Vite, esbuild and no-bundler recipes: [docs/deployment.md](https://github.com/zilijonas/foliark/blob/main/docs/deployment.md).
+Serve `wasm/foliark_wasm_bg.wasm` as `application/wasm`, version the file names, and use `Content-Security-Policy: script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'`. For offline use your service worker caches the wasm, the worker script, the `cmaps/` files and your own assets. The 63 predefined CMaps in `cmaps/` are found at `../cmaps/` from the worker URL in the plain static layout; a bundler does not copy them, so copy the folder and set `cmapsUrl`. A missing or corrupt map fails `open` with `ASSET_LOAD_FAILED`. The SDK caches nothing and stores no document. Vite, esbuild and no-bundler recipes: [docs/deployment.md](https://github.com/zilijonas/foliark/blob/main/docs/deployment.md).
 
 ## Browser support, honestly
 
