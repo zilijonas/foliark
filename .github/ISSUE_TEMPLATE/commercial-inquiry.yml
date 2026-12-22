@@ -1,0 +1,46 @@
+name: Commercial licence inquiry (nonbinding)
+description: Ask about a separate commercial licence. No obligation on either side; no price or offer is implied.
+title: "Commercial inquiry: <your product or company>"
+labels: ["commercial-inquiry"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue is public.** Do not paste private documents, customer data, contract text or security reports. Say only what you would say in public; the maintainer will move the conversation to a private channel.
+        This form is a nonbinding inquiry. It sets no price, makes no offer and creates no agreement. A licence exists only after both sides sign a written agreement. If the AGPL-3.0-only licence already fits, you will be told so.
+  - type: input
+    id: product
+    attributes:
+      label: Product and organisation
+      description: What are you building, and who is it for?
+    validations:
+      required: true
+  - type: dropdown
+    id: distribution
+    attributes:
+      label: How would Foliark be distributed?
+      options:
+        - Hosted web app (users load it in a browser)
+        - Software shipped to customers (desktop, mobile, on-prem)
+        - Internal tool only
+        - Not sure yet
+    validations:
+      required: true
+  - type: textarea
+    id: need
+    attributes:
+      label: What you need from it, and why the AGPL does not fit
+      description: Redaction, editing, sanitising, extraction. Check the support matrix first.
+    validations:
+      required: true
+  - type: input
+    id: timeline
+    attributes:
+      label: Timeline
+  - type: checkboxes
+    id: ack
+    attributes:
+      label: Acknowledgements
+      options:
+        - label: I understand this is public and nonbinding, and that Foliark carries no redaction guarantee or warranty.
+          required: true

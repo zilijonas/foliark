@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foliark docs: install, quick start, API and FAQ</title>
+<meta name="description" content="Install @zilijonas/foliark, start the engine in a worker, open, search, redact and export a PDF. Deployment notes, limits and FAQ.">
+<link rel="canonical" href="https://zilijonas.github.io/foliark/docs.html">
+<meta property="og:title" content="Foliark docs: install, quick start, API and FAQ">
+<meta property="og:description" content="Install @zilijonas/foliark, start the engine in a worker, open, search, redact and export a PDF. Deployment notes, limits and FAQ.">
+<meta property="og:type" content="website">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="index.html">Foliark</a><nav aria-label="Main"><a href="index.html">Overview</a><a href="docs.html" aria-current="page">Docs</a><a href="demo.html">Live demo</a><a href="licensing.html">Licensing &amp; inquiry</a></nav></div></header>
+<main class="wrap">
+
+<h1>Docs</h1>
+<p class="lead">Everything on this page matches package version <strong class="kv">v<span data-version>0.3.3</span></strong>. The authoritative references are the <a href="https://github.com/zilijonas/foliark/blob/main/packages/sdk/README.md">SDK README</a> and the <a href="https://github.com/zilijonas/foliark/blob/main/docs/spec/v1.md">frozen v1 spec</a>.</p>
+
+<h2>Install</h2>
+<pre><code>npm install @zilijonas/foliark@0.3.3 --save-exact</code></pre>
+<p>ESM only. The package ships <code>dist/</code> (API, worker, inline entry), <code>wasm/</code> (the engine) and <code>cmaps/</code> (63 predefined CMaps for legacy CJK encodings).</p>
+
+<h2>Quick start</h2>
+<pre><code>import { createFoliark } from "@zilijonas/foliark";
+import wasmUrl from "@zilijonas/foliark/wasm?url";                 // Vite; any bundler that yields final URLs works
+import workerUrl from "@zilijonas/foliark/worker?worker&amp;url";
+
+const foliark = await createFoliark({ wasmUrl, workerUrl, limits: { maxPages: 200 } });
+const doc = await foliark.open(await file.arrayBuffer());   // the buffer is transferred
+const page = await doc.extractText(0);                      // text, words with boxes, styles
+const hits = await doc.search("invoice");
+const rgba = await doc.renderPage(0, { scale: 1.5 });       // RGBA pixels, ImageData-compatible
+
+// Redact every hit, then export a sanitized native PDF
+await doc.applyChanges({
+  baseRevision: doc.revision,
+  redactions: hits.map((h, i) =&gt; ({ kind: "text", id: `r${i}`, pageIndex: h.pageIndex, start: h.start, end: h.end })),
+});
+const plan = await doc.prepareExport({ mode: "native" });   // plan.report lists what was removed or flattened
+const pdf = await doc.export(plan);                         // Uint8Array, single use</code></pre>
+<p>No bundler? Host the package's <code>dist/</code> and <code>wasm/</code> folders next to your page and pass plain URLs. This site's <a href="demo.html">demo</a> does exactly that, with no build step.</p>
+
+<h2>Concepts</h2>
+<ul>
+<li><strong>Worker by default.</strong> <code>createFoliark</code> starts the engine in its own module worker with a watchdog. If you already run a dedicated worker, use <code>createInlineFoliark</code> from <code>@zilijonas/foliark/inline</code>.</li>
+<li><strong>Changes are explicit.</strong> <code>applyChanges</code> takes a <code>baseRevision</code> and returns what was accepted or rejected, each rejection with a code.</li>
+<li><strong>Export modes.</strong> <code>native</code> rewrites a sanitized PDF. <code>image-only</code> burns redactions into page images and needs explicit consent. Privacy wins in the order edits, then redactions, then sanitization.</li>
+<li><strong>Errors.</strong> Every failure is a <code>FoliarkError</code> with a code from the frozen list in the spec. There is no partial output.</li>
+<li><strong>Policies, opt-in.</strong> <code>links: 'keep'</code>, <code>metadata: 'keep'</code> and <code>reflow: 'pushDown'</code> are off by default. Details are in the <a href="https://github.com/zilijonas/foliark/blob/main/CHANGELOG.md">changelog</a> and ADRs.</li>
+</ul>
+
+<h2>Deployment</h2>
+<p>Static files only. No COOP/COEP, no SharedArrayBuffer, no GPU. Serve the <code>.wasm</code> as <code>application/wasm</code>. CSP needs <code>'wasm-unsafe-eval'</code> in <code>script-src</code> and your own origin in <code>worker-src</code>. This site runs under exactly that policy. Offline precache, bundler recipes and CMap hosting: <a href="https://github.com/zilijonas/foliark/blob/main/docs/deployment.md">docs/deployment.md</a>.</p>
+
+<h2>Verifying a redaction</h2>
+<p>Don't trust the engine to grade itself. Re-open the exported file, search it for the removed text, and read the <code>plan.report</code>. The <a href="demo.html">demo</a> does both. The repository's test suite also reads every export with independent parsers.</p>
+
+<h2>FAQ</h2>
+<details><summary>Does my PDF get uploaded anywhere?</summary><p>No. The engine runs in a worker on the device. The only requests are for its own <code>.wasm</code>, worker script and, for some legacy CJK fonts, a CMap file name from the same origin.</p></details>
+<details><summary>Is the redaction guaranteed?</summary><p>No. Foliark is designed to remove what you redact and refuses when it can't, and it is checked by independent tools, but the licence disclaims warranty and nobody can promise every PDF in the world. Review output for anything that matters.</p></details>
+<details><summary>Which PDFs does it refuse?</summary><p>See the <a href="index.html#limits">limits</a> and the <a href="https://github.com/zilijonas/foliark/blob/main/docs/support-matrix.md">support matrix</a>. A refusal is a typed error you can show to your user.</p></details>
+<details><summary>Does it run on phones?</summary><p>It targets modern browsers; Chromium, Firefox and WebKit engines are tested on desktop. Real phones and tablets are not tested yet.</p></details>
+<details><summary>Is it a PyMuPDF fork?</summary><p>No. It contains no PyMuPDF or MuPDF code and is not affiliated with Artifex. PyMuPDF is used only as a test oracle in the repository.</p></details>
+<details><summary>Can I use it in a closed-source product?</summary><p>Under AGPL-3.0-only you must meet its conditions. If you can't, ask about a separate commercial licence on the <a href="licensing.html">licensing page</a>.</p></details>
+<details><summary>How do I report a security problem?</summary><p>Follow <a href="https://github.com/zilijonas/foliark/blob/main/SECURITY.md">SECURITY.md</a>. Don't post documents or exploit details in public issues.</p></details>
+
+</main>
+<footer><div class="wrap">
+<p>Foliark is AGPL-3.0-only with separate commercial licensing. Package <a href="https://www.npmjs.com/package/@zilijonas/foliark">@zilijonas/foliark</a> <span class="kv">v<span data-version>0.3.3</span></span> ·
+<a href="https://github.com/zilijonas/foliark">GitHub</a> · <a href="https://github.com/zilijonas/foliark/blob/main/SECURITY.md">Security reports</a></p>
+<p>This site sets no cookies, runs no analytics and loads nothing from other origins. Not affiliated with or endorsed by Artifex (MuPDF, PyMuPDF), Apryse, Nutrient or Adobe.</p>
+</div></footer>
+</body>
+</html>

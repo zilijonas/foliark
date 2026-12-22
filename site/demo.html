@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foliark live demo: redact a synthetic PDF in your browser</title>
+<meta name="description" content="Run the real Foliark engine on a made-up sample letter, redact words, export, and check the exported file. Nothing is uploaded.">
+<link rel="canonical" href="https://zilijonas.github.io/foliark/demo.html">
+<meta property="og:title" content="Foliark live demo: redact a synthetic PDF in your browser">
+<meta property="og:description" content="Run the real Foliark engine on a made-up sample letter, redact words, export, and check the exported file. Nothing is uploaded.">
+<meta property="og:type" content="website">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="index.html">Foliark</a><nav aria-label="Main"><a href="index.html">Overview</a><a href="docs.html">Docs</a><a href="demo.html" aria-current="page">Live demo</a><a href="licensing.html">Licensing &amp; inquiry</a></nav></div></header>
+<main class="wrap">
+
+<h1>Live demo</h1>
+<p class="lead">This runs the published package, <span class="kv">@zilijonas/foliark v<span data-version>…</span></span>, in your browser. The sample is a made-up letter: none of its people, numbers or addresses exist. Pick your own PDF if you like; it stays on your device.</p>
+<p id="status" role="status">The engine loads when you press a button. Nothing is fetched before that.</p>
+<p><button class="btn" id="load">Load sample letter</button>
+<label for="file" class="inl">or choose a PDF</label> <input id="file" type="file" accept="application/pdf"></p>
+<div class="demo">
+<div><canvas id="page" width="1" height="1" role="img" aria-label="Rendered first page of the PDF"></canvas></div>
+<div>
+<label for="word">Text to redact (all matches)</label>
+<input id="word" type="text" value="Jonas Petraitis" autocomplete="off">
+<p><button class="btn" id="redact" disabled>Redact and export</button></p>
+<div id="result" hidden>
+<h3>Check of the exported file</h3>
+<p id="verify"></p>
+<p><a id="download" class="btn ghost" download="redacted.pdf">Download redacted.pdf</a></p>
+<canvas id="after" width="1" height="1" role="img" aria-label="Rendered first page of the exported PDF"></canvas>
+</div>
+<h3>Text read from page 1</h3>
+<pre id="text" aria-live="polite"></pre>
+</div>
+</div>
+<div class="note">The check re-opens the exported file with the same engine and searches it again. That is a quick sanity check, not an independent proof. The repository's oracles are the independent ones.</div>
+
+</main>
+<footer><div class="wrap">
+<p>Foliark is AGPL-3.0-only with separate commercial licensing. Package <a href="https://www.npmjs.com/package/@zilijonas/foliark">@zilijonas/foliark</a> <span class="kv">v<span data-version>0.3.3</span></span> ·
+<a href="https://github.com/zilijonas/foliark">GitHub</a> · <a href="https://github.com/zilijonas/foliark/blob/main/SECURITY.md">Security reports</a></p>
+<p>This site sets no cookies, runs no analytics and loads nothing from other origins. Not affiliated with or endorsed by Artifex (MuPDF, PyMuPDF), Apryse, Nutrient or Adobe.</p>
+</div></footer>
+<script type="module" src="demo.js"></script>
+</body>
+</html>

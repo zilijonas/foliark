@@ -51,3 +51,4 @@ tools/bench/.cache/
 # --- Local agent tooling ----------------------------------------------------
 graphify-out/
 .claude/settings.local.json
+site/sdk/
