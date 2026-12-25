@@ -27,7 +27,7 @@
 
 <h2>What you get</h2>
 <div class="grid">
-<div class="card"><h3>Offline and private</h3><p>Runs in a worker on the user's device. It fetches only its own <code>.wasm</code> and worker script. No document content goes into logs, caches or requests.</p></div>
+<div class="card"><h3>Offline and private</h3><p>Runs in a worker on your device. By default, the browser uses same-origin GET requests without a body for the worker scripts, WASM and any predefined CMaps the PDF needs. No document content goes into logs, caches or requests.</p></div>
 <div class="card"><h3>Redaction that rebuilds the file</h3><p>Native export writes a fresh graph from an allowlist instead of patching the original: no incremental updates, hidden data, metadata or orphan objects. A report lists what was removed.</p></div>
 <div class="card"><h3>Typed refusals</h3><p>Every operation completes or rejects with a <code>FoliarkError</code> code. No silent skip, rasterization or shrink-to-fit.</p></div>
 <div class="card"><h3>Text editing</h3><p>Paragraph edits keep inline bold and italic, alignment and fonts, or refuse with a reason.</p></div>

@@ -36,7 +36,17 @@ jobs:
           echo "${SDK_SHA256}  zilijonas-foliark-${SDK_VERSION}.tgz" | sha256sum -c -
           tar xzf "zilijonas-foliark-${SDK_VERSION}.tgz"
           mkdir -p "$GITHUB_WORKSPACE/site/sdk"
-          cp -r package/dist package/wasm package/package.json "$GITHUB_WORKSPACE/site/sdk/"
+          cp -r package/dist package/wasm package/cmaps package/package.json package/THIRD_PARTY_NOTICES.md "$GITHUB_WORKSPACE/site/sdk/"
+      - name: Verify the staged CMap pack
+        working-directory: site/sdk/cmaps
+        run: |
+          test -s LICENSE.txt
+          test -s ../THIRD_PARTY_NOTICES.md
+          node -e '
+            const files = Object.entries(require("./MANIFEST.json").files);
+            if (!files.length) throw Error("Empty CMap manifest");
+            for (const [name, {sha256}] of files) console.log(sha256 + "  " + name + ".cmap");
+          ' | sha256sum -c -
       - name: Pages say the served version
         run: |
           test "$(node -p "require('./site/sdk/package.json').version")" = "$SDK_VERSION"

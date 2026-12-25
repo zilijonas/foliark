@@ -29,7 +29,8 @@
 import wasmUrl from "@zilijonas/foliark/wasm?url";                 // Vite; any bundler that yields final URLs works
 import workerUrl from "@zilijonas/foliark/worker?worker&amp;url";
 
-const foliark = await createFoliark({ wasmUrl, workerUrl, limits: { maxPages: 200 } });
+// Copy the package's cmaps/ folder to public/cmaps/ for a site served at /
+const foliark = await createFoliark({ wasmUrl, workerUrl, cmapsUrl: "/cmaps/", limits: { maxPages: 200 } });
 const doc = await foliark.open(await file.arrayBuffer());   // the buffer is transferred
 const page = await doc.extractText(0);                      // text, words with boxes, styles
 const hits = await doc.search("invoice");
@@ -42,7 +43,7 @@ await doc.applyChanges({
 });
 const plan = await doc.prepareExport({ mode: "native" });   // plan.report lists what was removed or flattened
 const pdf = await doc.export(plan);                         // Uint8Array, single use</code></pre>
-<p>No bundler? Host the package's <code>dist/</code> and <code>wasm/</code> folders next to your page and pass plain URLs. This site's <a href="demo.html">demo</a> does exactly that, with no build step.</p>
+<p>No bundler? Serve <code>dist/</code>, <code>wasm/</code> and <code>cmaps/</code> together on your origin. Pass the worker and WASM URLs to <code>createFoliark</code>. Like this site's <a href="demo.html">demo</a>, you can omit <code>cmapsUrl</code> when <code>../cmaps/</code> from the worker URL points to the map folder. If your bundler moves the worker, copy <code>cmaps/</code> and set <code>cmapsUrl</code> to its public URL.</p>
 
 <h2>Concepts</h2>
 <ul>
@@ -60,7 +61,7 @@ const pdf = await doc.export(plan);                         // Uint8Array, singl
 <p>Don't trust the engine to grade itself. Re-open the exported file, search it for the removed text, and read the <code>plan.report</code>. The <a href="demo.html">demo</a> does the re-open and search; the report is in the object returned by <code>prepareExport</code>. Separately, the repository's own test suite re-reads the outputs for its test corpus (about 80 files) with independent parsers. That is evidence about those files, not a check on your documents at runtime.</p>
 
 <h2>FAQ</h2>
-<details><summary>Does my PDF get uploaded anywhere?</summary><p>No. The engine runs in a worker on the device. The only requests are for its own <code>.wasm</code>, worker script and, for some legacy CJK fonts, a CMap file name from the same origin.</p></details>
+<details><summary>Does my PDF get uploaded anywhere?</summary><p>No. With this setup, the browser uses same-origin GET requests without a body to load the worker scripts and WASM. When a PDF needs predefined CMaps, the worker also fetches those map files. The PDF stays on your device.</p></details>
 <details><summary>Is the redaction guaranteed?</summary><p>No. Foliark is designed to remove what you redact and refuses when it can't, and its test-corpus outputs are re-read by independent tools, but the licence disclaims warranty and nobody can promise every PDF in the world. Review output for anything that matters.</p></details>
 <details><summary>Which PDFs does it refuse?</summary><p>See the <a href="index.html#limits">limits</a> and the <a href="https://github.com/zilijonas/foliark/blob/main/docs/support-matrix.md">support matrix</a>. A refusal is a typed error you can show to your user.</p></details>
 <details><summary>Does it run on phones?</summary><p>It targets modern browsers; Chromium, Firefox and WebKit engines are tested on desktop. Real phones and tablets are not tested yet.</p></details>
